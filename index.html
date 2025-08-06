@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>100题抽选系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+
+	/* 添加这些样式到你的<style>标签中 */
+	
+
+        /* 样式同之前，略 */
+        /* ——保持你的原始 CSS 样式不变 */
+        /* 只加一个输入框样式微调 */
+
+	/* 添加这些样式到你的<style>标签中 */
+
+.container {
+    text-align: center;
+    margin-top: 50px;
+}
+
+.flywheel {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    position: relative;
+    margin: 0 auto 30px;
+    transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.pointer {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 30px solid #e74c3c;
+    z-index: 10;
+}
+
+button {
+    padding: 12px 30px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+button:hover {
+    background: #2980b9;
+}
+
+button:disabled {
+    background: #95a5a6;
+    cursor: not-allowed;
+}
+
+.card {
+    width: 80%;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease-out;
+}
+
+.card.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.card h2 {
+    margin-top: 0;
+    color: #2c3e50;
+}
+
+.card p {
+    line-height: 1.6;
+    color: #34495e;
+}
+
+
+
+
+
+
+        #username {
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+            width: 200px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>100题抽选系统</h1>
+
+    <input id="username" placeholder="请输入姓名" />
+    <div class="pointer"></div>
+    <div class="flywheel" id="flywheel"></div>
+    <button id="draw-btn" onclick="startDraw()">开始抽题</button>
+    <div class="card" id="card">
+        <h2 id="card-label">题号：</h2>
+        <p id="card-content">内容</p>
+    </div>
+</div>
+
+<audio id="spin-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-slot-machine-spin-1930.mp3" preload="auto"></audio>
+<audio id="win-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" preload="auto"></audio>
+
+<script>
+    // 👇👇👇你的100题题库插入这里（略）👇👇👇
+    const fullQuestionPool = [ { label: 'A', content: '好的，给我整个代码， 其次我需要我的题目内容1是：信用卡正常消费有20-50天的免息期。如果在免息期还够全额账单就没有利息。信用卡按央行《银行卡业务管理办法》收取利息，利息是每日0.05%，也就是年息18.25%， 把他放进去。' },
+    { label: 'B', content: '题目内容 2：这是第2题的详细内容。' },
+    { label: 'C', content: '题目内容 3：这是第3题的详细内容。' },
+    { label: 'D', content: '题目内容 4：这是第4题的详细内容。' },
+    { label: 'E', content: '题目内容 5：这是第5题的详细内容。' },
+    { label: 'F', content: '题目内容 6：这是第6题的详细内容。' },
+    { label: 'G', content: '题目内容 7：这是第7题的详细内容。' },
+    { label: 'H', content: '题目内容 8：这是第8题的详细内容。' },
+    { label: 'I', content: '题目内容 9：这是第9题的详细内容。' },
+    { label: 'J', content: '题目内容10：这是第10题的详细内容。' },
+    { label: 'K', content: '题目内容11：这是第11题的详细内容。' },
+    { label: 'L', content: '题目内容12：这是第12题的详细内容。' },
+    { label: 'M', content: '题目内容13：这是第13题的详细内容。' },
+    { label: 'N', content: '题目内容14：这是第14题的详细内容。' },
+    { label: 'O', content: '题目内容15：这是第15题的详细内容。' },
+    { label: 'P', content: '题目内容16：这是第16题的详细内容。' },
+    { label: 'Q', content: '题目内容17：这是第17题的详细内容。' },
+    { label: 'R', content: '题目内容18：这是第18题的详细内容。' },
+    { label: 'S', content: '题目内容19：这是第19题的详细内容。' },
+    { label: 'T', content: '题目内容20：这是第20题的详细内容。' },
+    { label: 'U', content: '题目内容21：这是第21题的详细内容。' },
+    { label: 'V', content: '题目内容22：这是第22题的详细内容。' },
+    { label: 'W', content: '题目内容23：这是第23题的详细内容。' },
+    { label: 'X', content: '题目内容24：这是第24题的详细内容。' },
+    { label: 'Y', content: '题目内容25：这是第25题的详细内容。' },
+    { label: 'Z', content: '题目内容26：这是第26题的详细内容。' },
+    { label: 'A', content: '题目内容27：这是第27题的详细内容。' },
+    { label: 'B', content: '题目内容28：这是第28题的详细内容。' },
+    { label: 'C', content: '题目内容29：这是第29题的详细内容。' },
+    { label: 'D', content: '题目内容30：这是第30题的详细内容。' },
+    { label: 'E', content: '题目内容31：这是第31题的详细内容。' },
+    { label: 'F', content: '题目内容32：这是第32题的详细内容。' },
+    { label: 'G', content: '题目内容33：这是第33题的详细内容。' },
+    { label: 'H', content: '题目内容34：这是第34题的详细内容。' },
+    { label: 'I', content: '题目内容35：这是第35题的详细内容。' },
+    { label: 'J', content: '题目内容36：这是第36题的详细内容。' },
+    { label: 'K', content: '题目内容37：这是第37题的详细内容。' },
+    { label: 'L', content: '题目内容38：这是第38题的详细内容。' },
+    { label: 'M', content: '题目内容39：这是第39题的详细内容。' },
+    { label: 'N', content: '题目内容40：这是第40题的详细内容。' },
+    { label: 'O', content: '题目内容41：这是第41题的详细内容。' },
+    { label: 'P', content: '题目内容42：这是第42题的详细内容。' },
+    { label: 'Q', content: '题目内容43：这是第43题的详细内容。' },
+    { label: 'R', content: '题目内容44：这是第44题的详细内容。' },
+    { label: 'S', content: '题目内容45：这是第45题的详细内容。' },
+    { label: 'T', content: '题目内容46：这是第46题的详细内容。' },
+    { label: 'U', content: '题目内容47：这是第47题的详细内容。' },
+    { label: 'V', content: '题目内容48：这是第48题的详细内容。' },
+    { label: 'W', content: '题目内容49：这是第49题的详细内容。' },
+    { label: 'X', content: '题目内容50：这是第50题的详细内容。' },
+    { label: 'Y', content: '题目内容51：这是第51题的详细内容。' },
+    { label: 'Z', content: '题目内容52：这是第52题的详细内容。' },
+    { label: 'A', content: '题目内容53：这是第53题的详细内容。' },
+    { label: 'B', content: '题目内容54：这是第54题的详细内容。' },
+    { label: 'C', content: '题目内容55：这是第55题的详细内容。' },
+    { label: 'D', content: '题目内容56：这是第56题的详细内容。' },
+    { label: 'E', content: '题目内容57：这是第57题的详细内容。' },
+    { label: 'F', content: '题目内容58：这是第58题的详细内容。' },
+    { label: 'G', content: '题目内容59：这是第59题的详细内容。' },
+    { label: 'H', content: '题目内容60：这是第60题的详细内容。' },
+    { label: 'I', content: '题目内容61：这是第61题的详细内容。' },
+    { label: 'J', content: '题目内容62：这是第62题的详细内容。' },
+    { label: 'K', content: '题目内容63：这是第63题的详细内容。' },
+    { label: 'L', content: '题目内容64：这是第64题的详细内容。' },
+    { label: 'M', content: '题目内容65：这是第65题的详细内容。' },
+    { label: 'N', content: '题目内容66：这是第66题的详细内容。' },
+    { label: 'O', content: '题目内容67：这是第67题的详细内容。' },
+    { label: 'P', content: '题目内容68：这是第68题的详细内容。' },
+    { label: 'Q', content: '题目内容69：这是第69题的详细内容。' },
+    { label: 'R', content: '题目内容70：这是第70题的详细内容。' },
+    { label: 'S', content: '题目内容71：这是第71题的详细内容。' },
+    { label: 'T', content: '题目内容72：这是第72题的详细内容。' },
+    { label: 'U', content: '题目内容73：这是第73题的详细内容。' },
+    { label: 'V', content: '题目内容74：这是第74题的详细内容。' },
+    { label: 'W', content: '题目内容75：这是第75题的详细内容。' },
+    { label: 'X', content: '题目内容76：这是第76题的详细内容。' },
+    { label: 'Y', content: '题目内容77：这是第77题的详细内容。' },
+    { label: 'Z', content: '题目内容78：这是第78题的详细内容。' },
+    { label: 'A', content: '题目内容79：这是第79题的详细内容。' },
+    { label: 'B', content: '题目内容80：这是第80题的详细内容。' },
+    { label: 'C', content: '题目内容81：这是第81题的详细内容。' },
+    { label: 'D', content: '题目内容82：这是第82题的详细内容。' },
+    { label: 'E', content: '题目内容83：这是第83题的详细内容。' },
+    { label: 'F', content: '题目内容84：这是第84题的详细内容。' },
+    { label: 'G', content: '题目内容85：这是第85题的详细内容。' },
+    { label: 'H', content: '题目内容86：这是第86题的详细内容。' },
+    { label: 'I', content: '题目内容87：这是第87题的详细内容。' },
+    { label: 'J', content: '题目内容88：这是第88题的详细内容。' },
+    { label: 'K', content: '题目内容89：这是第89题的详细内容。' },
+    { label: 'L', content: '题目内容90：这是第90题的详细内容。' },
+    { label: 'M', content: '题目内容91：这是第91题的详细内容。' },
+    { label: 'N', content: '题目内容92：这是第92题的详细内容。' },
+    { label: 'O', content: '题目内容93：这是第93题的详细内容。' },
+    { label: 'P', content: '题目内容94：这是第94题的详细内容。' },
+    { label: 'Q', content: '题目内容95：这是第95题的详细内容。' },
+    { label: 'R', content: '题目内容96：这是第96题的详细内容。' },
+    { label: 'S', content: '题目内容97：这是第97题的详细内容。' },
+    { label: 'T', content: '题目内容98：这是第98题的详细内容。' },
+    { label: 'U', content: '题目内容99：这是第99题的详细内容。' },
+    { label: 'V', content: '题目内容100：这是第100题的详细内容。' }
+]; // 用你已有的 100 题数组替换
+
+    const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
+        '#1abc9c', '#d35400', '#34495e', '#16a085', '#c0392b',
+        '#8e44ad', '#27ae60', '#e67e22', '#2980b9', '#f1c40f',
+        '#7f8c8d', '#d35400', '#1abc9c', '#3498db', '#e74c3c']; // 同样保留你已有的 colors 颜色数组
+
+    let recentQuestions = [];
+    const maxRecent = 30;
+    let currentQuestions = [];
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    const flywheel = document.getElementById("flywheel");
+    const card = document.getElementById("card");
+    const cardLabel = document.getElementById("card-label");
+    const cardContent = document.getElementById("card-content");
+    const drawBtn = document.getElementById("draw-btn");
+    const spinSound = document.getElementById("spin-sound");
+    const winSound = document.getElementById("win-sound");
+
+    function selectQuestions() {
+        const available = fullQuestionPool.filter(q => !recentQuestions.includes(q.content));
+        if (available.length < 20) {
+            recentQuestions = [];
+            return selectQuestions();
+        }
+        const selected = [];
+        const tempAvailable = [...available];
+        for (let i = 0; i < 20; i++) {
+            const idx = Math.floor(Math.random() * tempAvailable.length);
+            selected.push(tempAvailable[idx]);
+            tempAvailable.splice(idx, 1);
+        }
+        recentQuestions = [...recentQuestions, ...selected.map(q => q.content)].slice(-maxRecent);
+        return selected;
+    }
+
+    function initFlywheel() {
+        const anglePer = 360 / 20;
+        let gradient = '';
+        for (let i = 0; i < 20; i++) {
+            const start = i * anglePer;
+            const end = (i + 1) * anglePer;
+            gradient += `${colors[i]} ${start}deg ${end}deg, `;
+        }
+        flywheel.style.background = `conic-gradient(${gradient.slice(0, -2)})`;
+        currentQuestions = selectQuestions();
+    }
+
+    function startDraw() {
+        const username = document.getElementById('username').value.trim();
+        if (!username) {
+            alert("请输入姓名！");
+            return;
+        }
+
+        if (isSpinning) return;
+
+        isSpinning = true;
+        drawBtn.disabled = true;
+        card.classList.remove("show");
+
+        spinSound.currentTime = 0;
+        spinSound.play();
+
+        const spinDegrees = 1800 + Math.floor(Math.random() * 720);
+        const sectionAngle = 360 / 20;
+        const finalPosition = Math.floor(Math.random() * 20);
+        const finalDegree = currentRotation + spinDegrees + (finalPosition * sectionAngle - (currentRotation + spinDegrees) % sectionAngle);
+        currentRotation = finalDegree;
+
+        flywheel.style.transform = `rotate(${finalDegree}deg)`;
+
+        setTimeout(() => {
+            spinSound.pause();
+            const question = currentQuestions[finalPosition];
+            cardLabel.textContent = `题号：${finalPosition + 1}（标签 ${question.label}）`;
+            cardContent.textContent = question.content;
+            card.style.background = `linear-gradient(135deg, #f5f7fa 0%, ${colors[finalPosition]} 100%)`;
+            card.classList.add("show");
+
+            winSound.currentTime = 0;
+            winSound.play();
+
+            // 👇 向后端发送抽题记录
+            fetch('https://question-api-99fk.onrender.com/api/record', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: username,
+                    questionIndex: finalPosition,
+                    questionText: question.content,
+                    timestamp: new Date().toISOString()
+                })
+            })
+            .then(res => {
+                if (res.status === 403) {
+                    alert("⚠️ 抱歉，你今天已达到最大抽题次数（5次）！");
+                }
+            })
+            .catch(err => {
+                alert("🚫 无法连接服务器，请确认后端已部署成功！");
+                console.error(err);
+            });
+
+            setTimeout(() => {
+                isSpinning = false;
+                drawBtn.disabled = false;
+            }, 1000);
+
+        }, 4000);
+    }
+
+    initFlywheel();
+</script>
+</body>
+</html>
